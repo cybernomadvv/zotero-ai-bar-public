@@ -1,0 +1,659 @@
+/* AI Bar Animations */
+@keyframes ripple {
+  to {
+    transform: scale(4);
+    opacity: 0;
+  }
+}
+
+/* Ripple effect */
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  transform: scale(0);
+  animation: ripple 0.6s linear;
+  pointer-events: none;
+}
+
+/* Light Mode Ripple */
+@media (prefers-color-scheme: light) {
+  .ripple {
+    background: rgba(244, 63, 94, 0.3);
+  }
+}
+
+/* Dark Mode Ripple */
+@media (prefers-color-scheme: dark) {
+  .ripple {
+    background: rgba(255, 255, 255, 0.3);
+  }
+}
+
+/* AI Button - Base Styles */
+.ai-bar-container .ai-btn {
+  position: relative;
+  overflow: hidden;
+  background: transparent;
+  border: none;
+  font-size: 12px;
+  padding: 6px 8px;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: all 0.2s;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-weight: 500;
+  max-width: 150px;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* AI Button - Light Mode */
+@media (prefers-color-scheme: light) {
+  .ai-bar-container .ai-btn {
+    color: rgba(0, 0, 0, 0.85);
+  }
+
+  .ai-bar-container .ai-btn:hover:not(:disabled) {
+    background-color: rgba(0, 0, 0, 0.1);
+    color: #f43f5e;
+    cursor: pointer;
+  }
+}
+
+/* AI Button - Dark Mode */
+@media (prefers-color-scheme: dark) {
+  .ai-bar-container .ai-btn {
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  .ai-bar-container .ai-btn:hover:not(:disabled) {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    cursor: pointer;
+  }
+}
+
+.ai-bar-container .ai-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.ai-bar-container .ai-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+  pointer-events: none;
+}
+
+/* AI Bar Container - Base Styles */
+.ai-bar-container {
+  /* Position is corrected before showing; never animate selection geometry. */
+  transition: opacity 0.15s ease;
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 6px;
+  backdrop-filter: blur(12px);
+  border-radius: 12px;
+  z-index: 9999;
+  pointer-events: auto;
+  width: max-content;
+  flex-wrap: wrap;
+}
+
+/* AI Bar Container - Light Mode */
+@media (prefers-color-scheme: light) {
+  .ai-bar-container {
+    background: rgba(255, 255, 255, 0.98);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  }
+}
+
+/* AI Bar Container - Dark Mode */
+@media (prefers-color-scheme: dark) {
+  .ai-bar-container {
+    background: rgba(45, 45, 48, 0.98);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  }
+}
+
+.ai-bar-container.has-input {
+  gap: 0;
+}
+
+.ai-bar-container.has-input .input-group {
+  margin-left: 6px;
+}
+
+.ai-bar-container.has-input .ai-btn {
+  max-width: 0;
+  padding: 0;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Input Group - Base Styles */
+.ai-bar-container .input-group {
+  display: flex;
+  align-items: flex-end;
+  border-radius: 4px;
+  padding: 2px 4px;
+  margin-left: 2px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Input Group - Light Mode */
+@media (prefers-color-scheme: light) {
+  .ai-bar-container .input-group {
+    background: rgba(0, 0, 0, 0.04);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+  }
+
+  .ai-bar-container .input-group:focus-within {
+    border-color: #f43f5e;
+    background: rgba(244, 63, 94, 0.04);
+  }
+}
+
+/* Input Group - Dark Mode */
+@media (prefers-color-scheme: dark) {
+  .ai-bar-container .input-group {
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .ai-bar-container .input-group:focus-within {
+    border-color: #f43f5e;
+  }
+}
+
+/* Textarea - Base Styles */
+.ai-bar-container .input-group textarea {
+  background: transparent;
+  border: none;
+  font-size: 12px;
+  width: 70px;
+  outline: none;
+  padding: 4px 4px;
+  transition: width 0.3s ease;
+  resize: none;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  font-family: inherit;
+  line-height: 1.4;
+}
+
+/* Textarea - Light Mode */
+@media (prefers-color-scheme: light) {
+  .ai-bar-container .input-group textarea {
+    color: #000;
+  }
+
+  .ai-bar-container .input-group textarea::placeholder {
+    color: rgba(0, 0, 0, 0.4);
+  }
+}
+
+/* Textarea - Dark Mode */
+@media (prefers-color-scheme: dark) {
+  .ai-bar-container .input-group textarea {
+    color: #fff;
+  }
+
+  .ai-bar-container .input-group textarea::placeholder {
+    color: rgba(255, 255, 255, 0.4);
+  }
+}
+
+.ai-bar-container .input-group:focus-within textarea {
+  width: 140px;
+}
+
+.ai-bar-container.has-input .input-group textarea {
+  width: 250px;
+}
+
+.ai-bar-container .input-group textarea:disabled {
+  opacity: 0.6;
+  cursor: default;
+  pointer-events: none;
+}
+
+/* Send Button - Base Styles */
+.ai-bar-container .ai-send-btn {
+  color: #f43f5e;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  opacity: 0.8;
+  transition: opacity 0.2s;
+  margin-bottom: 2px;
+  background: none;
+  border: none;
+}
+
+.ai-bar-container .ai-send-btn:hover {
+  opacity: 1;
+  cursor: pointer;
+}
+
+.ai-bar-container .ai-send-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+  pointer-events: none;
+}
+
+/* Floating translation is out of normal flow, so it never resizes the reader. */
+.floating-translation {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 42px;
+  max-height: 45vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  padding: 10px 12px;
+  border: 1px solid var(--za-control-line, #888);
+  border-radius: 6px;
+  background: var(--surface, Canvas);
+  color: var(--text, CanvasText);
+  font:
+    13px/1.6 -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  box-shadow: 0 4px 12px #0002;
+  cursor: text;
+  user-select: text;
+}
+
+/* Shared controls for paper translation state and explicit decisions. */
+.paper-translation-controls {
+  display: flex;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 0;
+  font-size: 11px;
+  white-space: normal;
+}
+.paper-translation-status {
+  flex: 1 1 130px;
+}
+.paper-translation-controls button,
+.floating-translation-footer button {
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  padding: 3px 7px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+.floating-translation-body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 5px 0;
+  min-height: 0;
+  overflow: auto;
+  flex: 1 1 auto;
+}
+.floating-translation-footer {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  white-space: normal;
+  opacity: 0.85;
+}
+
+/* Model Info Container - Base Styles */
+.model-info-container {
+  position: relative;
+  min-width: 32px;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: visible;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+  padding: 4px;
+}
+
+/* Show the configured model name in every host, with the full name on hover. */
+.model-info-container {
+  min-width: 0;
+  max-width: 12rem;
+  flex-shrink: 1;
+}
+
+.input-area .model-info-container {
+  max-width: 35%;
+}
+
+.model-info-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+/* Model Info Icon */
+.model-info-icon {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* Model Info Text - Base Styles */
+.model-info-version,
+.model-info-type {
+  position: absolute;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 3px;
+  border-radius: 2px;
+  line-height: 1.2;
+  text-align: right;
+  white-space: nowrap;
+  pointer-events: none;
+  text-shadow:
+    -1px -1px 0 rgba(0, 0, 0, 0.5),
+    1px -1px 0 rgba(0, 0, 0, 0.5),
+    -1px 1px 0 rgba(0, 0, 0, 0.5),
+    1px 1px 0 rgba(0, 0, 0, 0.5);
+}
+
+/* Version - Top Right Corner */
+.model-info-version {
+  top: -2px;
+  right: -6px;
+}
+
+/* Type - Bottom Right Corner */
+.model-info-type {
+  bottom: -2px;
+  right: -6px;
+}
+
+/* Model Info Text - Light Mode */
+@media (prefers-color-scheme: light) {
+  .model-info-version,
+  .model-info-type {
+    color: rgba(255, 255, 255, 0.95);
+    text-shadow:
+      -1px -1px 0 rgba(0, 0, 0, 0.7),
+      1px -1px 0 rgba(0, 0, 0, 0.7),
+      -1px 1px 0 rgba(0, 0, 0, 0.7),
+      1px 1px 0 rgba(0, 0, 0, 0.7);
+  }
+}
+
+/* Model Info Text - Dark Mode */
+@media (prefers-color-scheme: dark) {
+  .model-info-version,
+  .model-info-type {
+    color: rgba(255, 255, 255, 0.95);
+    text-shadow:
+      -1px -1px 0 rgba(0, 0, 0, 0.8),
+      1px -1px 0 rgba(0, 0, 0, 0.8),
+      -1px 1px 0 rgba(0, 0, 0, 0.8),
+      1px 1px 0 rgba(0, 0, 0, 0.8);
+  }
+}
+
+/* Model Info Dropdown */
+
+/* Light Mode */
+@media (prefers-color-scheme: light) {
+  .model-info-container:hover {
+    background-color: rgba(0, 0, 0, 0.1);
+  }
+}
+
+/* Dark Mode */
+@media (prefers-color-scheme: dark) {
+  .model-info-container:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+  }
+}
+
+.model-dropdown-menu {
+  position: absolute;
+  z-index: 10001;
+  border-radius: 10px;
+  overflow-y: auto;
+  max-height: 300px;
+  box-shadow:
+    0 10px 15px -3px rgba(0, 0, 0, 0.1),
+    0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  border: 1px solid transparent;
+  min-width: 200px;
+  max-width: 300px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.model-dropdown-group-title {
+  padding: 3px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.8;
+}
+
+.model-dropdown-group-title:first-child {
+  padding-top: 4px;
+}
+
+.model-dropdown-group-list {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 4px;
+}
+
+.model-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  cursor: pointer;
+  font-size: 13px;
+  user-select: none;
+  transition: background-color 0.15s;
+}
+
+/* Selected state indicator */
+.model-dropdown-item.selected {
+  font-weight: 500;
+}
+
+.model-dropdown-item.selected::after {
+  content: '';
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin-left: auto;
+}
+
+/* The renderLeading holder wraps the icon in a <span>; make it a flex item
+ * so it vertically centers with the label text (inline spans default to
+ * baseline alignment, which left icons sitting slightly below the text). */
+.model-dropdown-icon-holder {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.model-dropdown-icon {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.model-dropdown-empty {
+  padding: 12px;
+  text-align: center;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+/* "Add model" footer pinned at the bottom of the model dropdown. The button
+ * itself reuses .model-dropdown-item for layout/hover; the wrapper only adds
+ * the top separator (theme colors below). */
+.model-dropdown-add-footer {
+  flex-shrink: 0;
+}
+
+.model-dropdown-add-button {
+  justify-content: center;
+}
+
+.model-dropdown-add-button .dropdown-item-icon-text {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+@media (prefers-color-scheme: dark) {
+  .model-dropdown-empty {
+    color: #9ca3af;
+  }
+}
+
+.expand-container {
+  position: relative;
+}
+
+/* Let the reader's More menu follow its items instead of inheriting the
+ * model selector's 200px minimum width and trailing list padding. */
+.expand-container .model-dropdown-menu {
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 0;
+  max-width: min(300px, calc(100vw - 24px));
+}
+
+.expand-container .model-dropdown-group-list {
+  padding-bottom: 0;
+}
+
+.expand-container .model-dropdown-item > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dropdown-item-icon-text {
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+/* Light Mode Styles */
+@media (prefers-color-scheme: light) {
+  .model-dropdown-menu {
+    background-color: white;
+    border-color: #e5e7eb;
+    color: #1f2937;
+    box-shadow:
+      0 4px 6px -1px rgba(0, 0, 0, 0.1),
+      0 2px 4px -1px rgba(0, 0, 0, 0.06),
+      0 0 0 1px rgba(0, 0, 0, 0.05);
+  }
+  .model-dropdown-group-title {
+    color: #4b5563;
+    background-color: #f9fafb;
+    border-top: 1px solid #e5e7eb;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  .model-dropdown-group-title:first-child {
+    border-top: none;
+  }
+  .model-dropdown-item:hover {
+    background-color: #f3f4f6;
+    color: #f43f5e;
+  }
+  .model-dropdown-item.selected {
+    background-color: rgba(244, 63, 94, 0.1);
+    color: inherit;
+  }
+  .model-dropdown-item.selected:hover {
+    color: #f43f5e;
+  }
+  .model-dropdown-item.selected::after {
+    background-color: #f43f5e;
+  }
+  .model-dropdown-add-footer {
+    border-top: 1px solid #e5e7eb;
+  }
+}
+
+/* Dark Mode Styles */
+@media (prefers-color-scheme: dark) {
+  .model-dropdown-menu {
+    background-color: rgba(45, 45, 48, 0.98);
+    border-color: rgba(255, 255, 255, 0.08);
+    color: #f3f4f6;
+    box-shadow:
+      0 4px 6px -1px rgba(0, 0, 0, 0.5),
+      0 2px 4px -1px rgba(0, 0, 0, 0.3),
+      0 0 0 1px rgba(255, 255, 255, 0.05);
+  }
+  .model-dropdown-group-title {
+    color: #cbd5e1;
+    background-color: rgba(0, 0, 0, 0.2);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .model-dropdown-group-title:first-child {
+    border-top: none;
+  }
+  .model-dropdown-item:hover {
+    background-color: #374151;
+    color: #f87171;
+  }
+  .model-dropdown-item.selected {
+    background-color: rgba(244, 63, 94, 0.15);
+    color: inherit;
+  }
+  .model-dropdown-item.selected:hover {
+    color: #f87171;
+  }
+  .model-dropdown-item.selected::after {
+    background-color: #f87171;
+  }
+  .model-dropdown-add-footer {
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+}

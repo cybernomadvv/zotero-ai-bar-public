@@ -1,0 +1,15 @@
+.vscode
+build
+logs
+node_modules
+pnpm-lock.yaml
+.github
+.idea
+.DS_Store
+.scaffold
+**/*.min.css
+*.min.json
+.tmp-test
+addon/content/app.css
+addon/content/styles
+profile-backups/

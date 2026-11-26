@@ -1,0 +1,47 @@
+import { config } from '../../package.json';
+import { getString } from './locale';
+
+type ArticlePref = `chat.article.${number}.${string}.${'mode' | 'effort' | 'codexEffort'}`;
+type PluginPrefsMap = _ZoteroTypes.Prefs['PluginPrefsMap'] & Partial<Record<ArticlePref, string>>;
+
+const PREFS_PREFIX = config.prefsPrefix;
+
+/**
+ * Get preference value.
+ * Wrapper of `Zotero.Prefs.get`.
+ * @param key
+ */
+export function getPref<K extends keyof PluginPrefsMap>(key: K) {
+  return Zotero.Prefs.get(`${PREFS_PREFIX}.${key}`, true) as PluginPrefsMap[K];
+}
+
+/**
+ * Set preference value.
+ * Wrapper of `Zotero.Prefs.set`.
+ * @param key
+ * @param value
+ */
+export function setPref<K extends keyof PluginPrefsMap>(key: K, value: NonNullable<PluginPrefsMap[K]>) {
+  return Zotero.Prefs.set(`${PREFS_PREFIX}.${key}`, value, true);
+}
+
+/**
+ * Clear preference value.
+ * Wrapper of `Zotero.Prefs.clear`.
+ * @param key
+ */
+export function clearPref(key: string) {
+  return Zotero.Prefs.clear(`${PREFS_PREFIX}.${key}`, true);
+}
+
+/**
+ * Register preference pane.
+ */
+export function registerPrefs() {
+  Zotero.PreferencePanes.register({
+    pluginID: addon.data.config.addonID,
+    src: rootURI + 'content/preferences.xhtml',
+    label: getString('prefs-title'),
+    image: `chrome://${addon.data.config.addonRef}/content/icons/favicon.svg`,
+  });
+}
