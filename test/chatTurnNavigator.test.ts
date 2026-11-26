@@ -1,6 +1,6 @@
 import { assert } from 'chai';
 import {
-  CHAT_TURN_NAVIGATOR_MIN_WIDTH,
+  createChatTurnNavigator,
   getChatInputMaxWidth,
   getActiveTurnIndex,
   getCenteredMarkerPositions,
@@ -12,10 +12,6 @@ import {
 } from '../src/components/chatTurnNavigator';
 
 describe('chatTurnNavigator', function () {
-  it('uses the wider visibility threshold', function () {
-    assert.equal(CHAT_TURN_NAVIGATOR_MIN_WIDTH, 520);
-  });
-
   it('keeps the navigator compact until the 48rem input reaches its maximum width', function () {
     assert.equal(getChatInputMaxWidth(16), 768);
     assert.equal(getChatInputMaxWidth(13), 624);
@@ -71,6 +67,55 @@ describe('chatTurnNavigator', function () {
     assert.equal(getMarkerHitIndex(positions, 55), 1);
     assert.equal(getMarkerHitIndex(positions, 20), -1);
     assert.equal(getMarkerHitIndex(positions, 80), -1);
+    assert.equal(getMarkerHitIndex(positions, 20, Infinity), 0);
+    assert.equal(getMarkerHitIndex(positions, 80, Infinity), 2);
+  });
+
+  it('shows previews and scrubs turns in a narrow chat', function () {
+    const doc = Zotero.getMainWindow().document;
+    const messages = doc.createElement('div');
+    const scope = globalThis as typeof globalThis & { addon: typeof addon };
+    const originalAddon = scope.addon;
+    scope.addon = (Zotero as typeof Zotero & { ZAIBar: typeof addon }).ZAIBar;
+    try {
+      for (const text of ['First question', 'Second question', 'Third question']) {
+        const message = doc.createElement('div');
+        message.dataset.chatRole = 'user';
+        message.dataset.chatPreviewText = text;
+        messages.append(message);
+      }
+      const navigation = createChatTurnNavigator(doc, messages);
+      const rail = navigation.shell.querySelector<HTMLElement>('.chat-turn-navigator')!;
+      const preview = rail.querySelector<HTMLElement>('.chat-turn-navigator-preview')!;
+      const scrolls: ScrollToOptions[] = [];
+      messages.scrollTo = (options?: ScrollToOptions | number) => scrolls.push(options as ScrollToOptions);
+      rail.setPointerCapture = () => {};
+      Object.defineProperties(navigation.shell, { clientWidth: { value: 320 }, clientHeight: { value: 100 } });
+      try {
+        navigation.refresh();
+        assert.equal(navigation.shell.dataset.navigatorVisible, 'true');
+        assert.equal(rail.querySelectorAll('.chat-turn-navigator-marker').length, 3);
+        const pointer = (type: string, clientY: number) => {
+          rail.dispatchEvent(new doc.defaultView!.PointerEvent(type, { pointerId: 1, pointerType: 'mouse', clientY }));
+        };
+        pointer('pointermove', 40);
+        assert.isFalse(preview.hidden);
+        assert.include(preview.textContent, 'First question');
+        assert.lengthOf(scrolls, 0);
+        pointer('pointerdown', 40);
+        pointer('pointermove', 90);
+        assert.include(preview.textContent, 'Third question');
+        assert.equal(scrolls.at(-1)?.behavior, 'instant');
+        pointer('lostpointercapture', 90);
+        pointer('pointermove', 50);
+        assert.include(preview.textContent, 'Second question');
+        assert.lengthOf(scrolls, 2);
+      } finally {
+        navigation.dispose();
+      }
+    } finally {
+      scope.addon = originalAddon;
+    }
   });
 
   it('selects the turn near the upper reading probe and locks to the last turn at the bottom', function () {

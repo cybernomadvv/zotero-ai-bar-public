@@ -545,7 +545,8 @@
   height: 100%;
   overflow: visible;
   outline: none;
-  cursor: pointer;
+  cursor: ns-resize;
+  touch-action: none;
   user-select: none;
   transition:
     flex-basis 160ms ease,
@@ -561,23 +562,23 @@
 }
 
 .chat-turn-navigator-shell[data-navigator-visible='true'][data-navigator-compact='true'] .chat-turn-navigator {
-  flex-basis: 10px;
-  width: 10px;
-  min-width: 10px;
+  flex-basis: 18px;
+  width: 18px;
+  min-width: 18px;
 }
 
 .chat-turn-navigator::before {
   position: absolute;
   z-index: 0;
   top: var(--chat-turn-navigator-mask-top, 50%);
-  right: 2px;
+  left: 5px;
   width: 26px;
   height: var(--chat-turn-navigator-mask-height, 0px);
   border-radius: 10px;
-  background: linear-gradient(to left, rgba(212, 212, 216, 0.98) 0%, rgba(212, 212, 216, 0.82) 52%, rgba(212, 212, 216, 0) 100%);
+  background: linear-gradient(to right, rgba(212, 212, 216, 0.98) 0%, rgba(212, 212, 216, 0.82) 52%, rgba(212, 212, 216, 0) 100%);
   box-shadow:
-    inset -1px 0 rgba(255, 255, 255, 0.7),
-    -4px 0 14px rgba(15, 23, 42, 0.22);
+    inset 1px 0 rgba(255, 255, 255, 0.7),
+    4px 0 14px rgba(15, 23, 42, 0.22);
   backdrop-filter: blur(4px);
   mask-image: linear-gradient(to bottom, transparent 0%, black 10%, black 90%, transparent 100%);
   opacity: 0;
@@ -587,7 +588,7 @@
 }
 
 .chat-turn-navigator-shell[data-navigator-compact='true'] .chat-turn-navigator::before {
-  right: 0;
+  left: 4px;
 }
 
 .chat-turn-navigator[data-expanded='true']::before {
@@ -603,23 +604,22 @@
 
 .chat-turn-navigator-marker {
   position: absolute;
-  right: 2px;
+  left: 5px;
   display: block;
   height: 2px;
   border-radius: 9999px;
   background: rgba(100, 116, 139, 0.48);
   opacity: 0.72;
   transform: translateY(-50%);
-  transform-origin: right center;
+  transform-origin: left center;
   transition:
     width 160ms cubic-bezier(0.22, 1, 0.36, 1),
-    right 160ms cubic-bezier(0.22, 1, 0.36, 1),
     opacity 140ms ease,
     background-color 140ms ease;
 }
 
 .chat-turn-navigator-shell[data-navigator-compact='true'] .chat-turn-navigator-marker {
-  right: 0;
+  left: 4px;
 }
 
 .chat-turn-navigator:hover .chat-turn-navigator-marker,
@@ -648,7 +648,7 @@
 
 .chat-turn-navigator-preview {
   position: absolute;
-  right: 34px;
+  left: 34px;
   z-index: 30;
   box-sizing: border-box;
   max-width: 360px;
@@ -699,18 +699,18 @@
 }
 
 .dark .chat-turn-navigator::before {
-  background: linear-gradient(to left, rgba(82, 82, 91, 0.98) 0%, rgba(82, 82, 91, 0.82) 52%, rgba(82, 82, 91, 0) 100%);
+  background: linear-gradient(to right, rgba(82, 82, 91, 0.98) 0%, rgba(82, 82, 91, 0.82) 52%, rgba(82, 82, 91, 0) 100%);
   box-shadow:
-    inset -1px 0 rgba(255, 255, 255, 0.2),
-    -4px 0 14px rgba(0, 0, 0, 0.5);
+    inset 1px 0 rgba(255, 255, 255, 0.2),
+    4px 0 14px rgba(0, 0, 0, 0.5);
 }
 
 @media (prefers-color-scheme: dark) {
   .chat-turn-navigator::before {
-    background: linear-gradient(to left, rgba(82, 82, 91, 0.98) 0%, rgba(82, 82, 91, 0.82) 52%, rgba(82, 82, 91, 0) 100%);
+    background: linear-gradient(to right, rgba(82, 82, 91, 0.98) 0%, rgba(82, 82, 91, 0.82) 52%, rgba(82, 82, 91, 0) 100%);
     box-shadow:
-      inset -1px 0 rgba(255, 255, 255, 0.2),
-      -4px 0 14px rgba(0, 0, 0, 0.5);
+      inset 1px 0 rgba(255, 255, 255, 0.2),
+      4px 0 14px rgba(0, 0, 0, 0.5);
   }
 
   .chat-turn-navigator-marker {

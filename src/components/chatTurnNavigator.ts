@@ -8,7 +8,6 @@
 import { renderedElementToPlainText } from '../utils/chatSelectionCopy';
 import { getString } from '../utils/locale';
 
-export const CHAT_TURN_NAVIGATOR_MIN_WIDTH = 520;
 export const CHAT_INPUT_MAX_WIDTH_REM = 48;
 
 export type ChatTurnRole = 'user' | 'assistant';
@@ -226,9 +225,7 @@ export function createChatTurnNavigator(doc: Document, messageContainer: HTMLEle
   preview.append(userText, assistantText);
   rail.appendChild(preview);
 
-  // Keep the conversation content first so the quick-scroll rail sits on the
-  // right side of the chat area without changing the message width model.
-  shell.append(messageContainer, rail);
+  shell.append(rail, messageContainer);
 
   const view = doc.defaultView;
   let turns: ChatTurnNodes[] = [];
@@ -237,7 +234,7 @@ export function createChatTurnNavigator(doc: Document, messageContainer: HTMLEle
   let activeIndex = -1;
   let hoveredIndex: number | null = null;
   let pointerInside = false;
-  let suppressedPointerIndex: number | null = null;
+  let draggingPointer: number | undefined;
   let keyboardFocused = false;
   let scheduledFrame: number | undefined;
   let disposed = false;
@@ -271,7 +268,7 @@ export function createChatTurnNavigator(doc: Document, messageContainer: HTMLEle
     userText.dataset.translationPreview = String(Boolean(turns[hoveredIndex].assistant?.dataset.chatTranslationPreview?.trim()));
     assistantText.textContent = getAssistantPreview(turns[hoveredIndex]);
     preview.hidden = false;
-    preview.style.width = `${Math.max(180, Math.min(360, shell.clientWidth - 54))}px`;
+    preview.style.width = `${Math.max(0, Math.min(360, shell.clientWidth - 46))}px`;
 
     const railHeight = rail.clientHeight;
     const previewHeight = preview.getBoundingClientRect().height;
@@ -302,10 +299,8 @@ export function createChatTurnNavigator(doc: Document, messageContainer: HTMLEle
       turns = nextTurns;
     }
 
-    const hasRoom = shell.clientWidth >= CHAT_TURN_NAVIGATOR_MIN_WIDTH;
     shell.dataset.navigatorCompact = String(shouldUseCompactNavigator(shell.clientWidth, getRootFontSize()));
-    const hasScrollableTurns = turns.length >= 2 && messageContainer.scrollHeight > messageContainer.clientHeight + 1;
-    const visible = hasRoom && hasScrollableTurns;
+    const visible = shell.clientWidth > 0 && turns.length > 0;
     shell.dataset.navigatorVisible = String(visible);
 
     if (!visible) {
@@ -326,7 +321,9 @@ export function createChatTurnNavigator(doc: Document, messageContainer: HTMLEle
     });
 
     const anchorOffsets = turns.map((turn) => getAnchorOffset(turn.anchor, messageContainer));
-    activeIndex = getActiveTurnIndex(anchorOffsets, messageContainer.scrollTop, messageContainer.clientHeight, messageContainer.scrollHeight);
+    if (draggingPointer === undefined) {
+      activeIndex = getActiveTurnIndex(anchorOffsets, messageContainer.scrollTop, messageContainer.clientHeight, messageContainer.scrollHeight);
+    }
     updateMarkerAppearance();
     updatePreview();
   };
@@ -343,13 +340,13 @@ export function createChatTurnNavigator(doc: Document, messageContainer: HTMLEle
     });
   };
 
-  const jumpToTurn = (index: number) => {
+  const jumpToTurn = (index: number, dragging = false) => {
     const turn = turns[index];
     if (!turn) return;
     const top = Math.max(0, getAnchorOffset(turn.anchor, messageContainer) - 12);
     activeIndex = index;
     updateMarkerAppearance();
-    messageContainer.scrollTo({ top, behavior: reducedMotion() ? 'auto' : 'smooth' });
+    messageContainer.scrollTo({ top, behavior: dragging || reducedMotion() ? 'instant' : 'smooth' });
   };
 
   const showIndex = (index: number) => {
@@ -363,10 +360,11 @@ export function createChatTurnNavigator(doc: Document, messageContainer: HTMLEle
     if (shell.dataset.navigatorVisible !== 'true') return;
     pointerInside = true;
     const rect = rail.getBoundingClientRect();
-    const targetIndex = getMarkerHitIndex(markerPositions, event.clientY - rect.top);
-    if (targetIndex >= 0 && targetIndex === suppressedPointerIndex) return;
-    if (targetIndex >= 0) suppressedPointerIndex = null;
+    const dragging = draggingPointer === event.pointerId;
+    const targetIndex = getMarkerHitIndex(markerPositions, event.clientY - rect.top, dragging ? Infinity : undefined);
     if (targetIndex >= 0) {
+      if (targetIndex === hoveredIndex) return;
+      if (dragging) jumpToTurn(targetIndex, true);
       showIndex(targetIndex);
     } else {
       hoveredIndex = null;
@@ -376,29 +374,30 @@ export function createChatTurnNavigator(doc: Document, messageContainer: HTMLEle
   };
   const onPointerLeave = () => {
     pointerInside = false;
-    suppressedPointerIndex = null;
     if (keyboardFocused) return;
     hoveredIndex = null;
     updateMarkerAppearance();
     updatePreview();
   };
   const onPointerDown = (event: PointerEvent) => {
-    if (event.button !== 0 || shell.dataset.navigatorVisible !== 'true') return;
-    event.preventDefault();
+    if (event.button !== 0 || draggingPointer !== undefined || shell.dataset.navigatorVisible !== 'true') return;
     const rect = rail.getBoundingClientRect();
     const targetIndex = getMarkerHitIndex(markerPositions, event.clientY - rect.top);
     if (targetIndex < 0) return;
+    event.preventDefault();
+    rail.setPointerCapture(event.pointerId);
+    draggingPointer = event.pointerId;
     jumpToTurn(targetIndex);
-    suppressedPointerIndex = targetIndex;
-    keyboardFocused = false;
-    hoveredIndex = null;
-    rail.blur();
-    updateMarkerAppearance();
-    updatePreview();
+    showIndex(targetIndex);
+  };
+  const onLostPointerCapture = (event: PointerEvent) => {
+    if (draggingPointer !== event.pointerId) return;
+    draggingPointer = undefined;
+    if (event.pointerType !== 'mouse') onPointerLeave();
+    scheduleRefresh();
   };
   const onFocus = () => {
     keyboardFocused = true;
-    if (suppressedPointerIndex !== null) return;
     showIndex(activeIndex >= 0 ? activeIndex : 0);
   };
   const onBlur = () => {
@@ -410,7 +409,6 @@ export function createChatTurnNavigator(doc: Document, messageContainer: HTMLEle
   };
   const onKeyDown = (event: KeyboardEvent) => {
     if (!turns.length) return;
-    suppressedPointerIndex = null;
     let nextIndex = hoveredIndex ?? Math.max(0, activeIndex);
     if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') nextIndex = Math.max(0, nextIndex - 1);
     else if (event.key === 'ArrowDown' || event.key === 'ArrowRight') nextIndex = Math.min(turns.length - 1, nextIndex + 1);
@@ -430,6 +428,7 @@ export function createChatTurnNavigator(doc: Document, messageContainer: HTMLEle
   rail.addEventListener('pointermove', onPointerMove);
   rail.addEventListener('pointerleave', onPointerLeave);
   rail.addEventListener('pointerdown', onPointerDown);
+  rail.addEventListener('lostpointercapture', onLostPointerCapture);
   rail.addEventListener('focus', onFocus);
   rail.addEventListener('blur', onBlur);
   rail.addEventListener('keydown', onKeyDown);
@@ -444,7 +443,7 @@ export function createChatTurnNavigator(doc: Document, messageContainer: HTMLEle
   previewObserver?.observe(messageContainer, {
     attributes: true,
     subtree: true,
-    attributeFilter: ['data-chat-role', 'data-chat-preview-text'],
+    attributeFilter: ['data-chat-role', 'data-chat-preview-text', 'data-chat-translation-preview'],
   });
 
   const ResizeObserverCtor = (view as any)?.ResizeObserver as typeof ResizeObserver | undefined;
@@ -463,6 +462,7 @@ export function createChatTurnNavigator(doc: Document, messageContainer: HTMLEle
     rail.removeEventListener('pointermove', onPointerMove);
     rail.removeEventListener('pointerleave', onPointerLeave);
     rail.removeEventListener('pointerdown', onPointerDown);
+    rail.removeEventListener('lostpointercapture', onLostPointerCapture);
     rail.removeEventListener('focus', onFocus);
     rail.removeEventListener('blur', onBlur);
     rail.removeEventListener('keydown', onKeyDown);
